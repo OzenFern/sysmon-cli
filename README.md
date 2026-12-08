@@ -41,3 +41,7 @@ The executable is created at `target/release/sysmon-cli`.
 | `k` or `↑` | Select the previous process |
 | `c` | Sort processes by CPU usage |
 | `m` | Sort processes by memory usage |
+
+## Credits
+
+Inspired by and built with guidance from [this video tutorial](https://www.youtube.com/watch?v=U20S5pxTUhU&t=2509s).
