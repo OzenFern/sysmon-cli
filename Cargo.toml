@@ -1,8 +1,23 @@
 [package]
 name = "sysmon-cli"
+description = "A lightweight terminal dashboard for monitoring system resources and processes"
 version = "0.1.0"
 edition = "2024"
+repository = "https://github.com/OzenFern/sysmon-cli"
+license = "MIT"
+authors = ["OzenFern"]
+
+[package.metadata.wix]
+upgrade-guid = "7EA3C5A7-5656-4AC0-A34A-A16653F72FA8"
+path-guid = "E2C99457-FF6F-4E3D-B7FF-E8F5F886172E"
+license = false
+eula = false
 
 [dependencies]
 ratatui = "0.30.2"
 sysinfo = "0.40.5"
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
