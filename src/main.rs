@@ -1,11 +1,12 @@
 pub mod app;
+pub mod ui;
 
-use std::time::Duration;
-use std::io;
-use ratatui;
 use crate::app::App;
+use ratatui;
+use std::io;
+use std::time::Duration;
 
-pub const TICK_RATE : Duration = Duration::from_millis(500);
+const TICK_RATE: Duration = Duration::from_millis(500);
 
 fn main() -> io::Result<()> {
     ratatui::run(|terminal| App::new().run(terminal))?;

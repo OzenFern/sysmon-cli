@@ -1,11 +1,14 @@
-use ratatui::{DefaultTerminal, Frame};
-use std::io;
-use std::time::{Duration, Instant};
+use crate::TICK_RATE;
+use crate::ui::{ACCENT, MUTED, panel};
 use ratatui::crossterm::event;
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind};
-use ratatui::layout::{Constraint, Layout};
-use ratatui::widgets::{Block, BorderType};
-use crate::TICK_RATE;
+use ratatui::layout::{Constraint, Layout, Rect};
+use ratatui::style::{Color, Style, Stylize};
+use ratatui::text::{Line, Span};
+use ratatui::widgets::{Block, BorderType, Paragraph};
+use ratatui::{DefaultTerminal, Frame};
+use std::io;
+use std::time::Instant;
 
 pub struct App {
     running: bool,
@@ -37,39 +40,63 @@ impl App {
 
         Ok(())
     }
-    pub fn render(&mut self, frame: &mut Frame) {
+    fn render(&mut self, frame: &mut Frame) {
         let [header, top, history, process, footer] = Layout::vertical([
             Constraint::Length(3),
             Constraint::Length(10),
             Constraint::Length(10),
             Constraint::Fill(1),
-            Constraint::Length(10),
-        ]).areas(frame.area());
+            Constraint::Length(1),
+        ])
+        .areas(frame.area());
 
-        let [cpu, memory] = Layout::horizontal([
-            Constraint::Percentage(50),
-            Constraint::Percentage(50),
-        ]).areas(top);
+        let [cpu, memory] =
+            Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)]).areas(top);
 
-        frame.render_widget(Block::bordered().title("SysMon CLI"), header);
-        frame.render_widget(Block::bordered().title("CPU"), cpu);
-        frame.render_widget(Block::bordered().title("Memory"), memory);
-        frame.render_widget(Block::bordered().title("History"), history);
-        frame.render_widget(Block::bordered().title("Process"), process);
-        frame.render_widget(Block::bordered().title("Footer"), footer);
+        self.render_header(frame, header);
+        frame.render_widget(panel("CPU"), cpu);
+        frame.render_widget(panel("Memory"), memory);
+        frame.render_widget(panel("History"), history);
+        frame.render_widget(panel("Process"), process);
+        self.render_footer(frame, footer);
     }
-    pub fn handle_events(&mut self, key: KeyEvent) {
+    fn render_header(&mut self, frame: &mut Frame, area: Rect) {
+        let sep = Span::styled(" | ", MUTED);
+
+        let line = Line::from(vec![
+            Span::styled(" >_< ", Color::LightMagenta),
+            "SysMon CLI".fg(ACCENT).bold(),
+            sep,
+            Span::raw("A System Monitoring CLI Application"),
+        ]);
+
+        let block = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .border_style(MUTED);
+
+        frame.render_widget(Paragraph::new(line).block(block), area)
+    }
+    fn render_footer(&mut self, frame: &mut Frame, area: Rect) {
+        let key = |k: &'static str, desc: &'static str| {
+            [
+                Span::styled(format!(" {k} "), Style::new().fg(Color::Black).bg(ACCENT).bold()),
+                Span::styled(format!(" {desc}\t"), MUTED),
+            ]
+        };
+
+        let spans: Vec<Span> = [key("q", "quit")].into_iter().flatten().collect();
+
+        frame.render_widget(Line::from(spans), area);
+    }
+    fn handle_events(&mut self, key: KeyEvent) {
         if key.kind != KeyEventKind::Press {
             return;
         }
 
         match key.code {
             KeyCode::Char('q') | KeyCode::Char('Q') | KeyCode::Esc => self.running = false,
-            _ => {},
-
+            _ => {}
         }
     }
-    pub fn on_tick(&mut self) {
-        todo!()
-    }
+    fn on_tick(&mut self) {}
 }
